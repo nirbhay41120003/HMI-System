@@ -3,11 +3,12 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'rec
 
 export default function TrendChart({ sensorId, label }) {
   const [data, setData] = useState([])
+  const apiBase = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 
   useEffect(() => {
     if (!sensorId) return
 
-    fetch(`http://localhost:8000/history/sensor/${sensorId}?limit=40`)
+    fetch(`${apiBase}/history/sensor/${sensorId}?limit=40`)
       .then((response) => response.json())
       .then((rows) =>
         setData(
@@ -17,11 +18,16 @@ export default function TrendChart({ sensorId, label }) {
           })),
         ),
       )
-  }, [sensorId])
+  }, [sensorId, apiBase])
+
+  const latest = data.length > 0 ? data[data.length - 1].value : null
 
   return (
     <div className="glass-panel rounded-2xl p-4">
-      <p className="mb-3 text-sm font-semibold text-slate-200">{label || sensorId}</p>
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-sm font-semibold text-slate-200">{label || sensorId}</p>
+        <span className="text-xs text-slate-400">{latest !== null ? latest : '—'}</span>
+      </div>
       <ResponsiveContainer width="100%" height={140}>
         <LineChart data={data}>
           <XAxis dataKey="time" hide />

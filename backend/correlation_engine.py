@@ -19,15 +19,20 @@ CORRELATION_RULES = [
 
 
 class CorrelationEngine:
-    def correlate(self, alarms: list[RawAlarm]) -> dict[str, str]:
+    def correlate(self, alarms: list[RawAlarm]) -> dict[str, dict]:
         active_sensors = {alarm.sensor_id for alarm in alarms}
-        result = {}
+        result: dict[str, dict] = {}
 
         for rule in CORRELATION_RULES:
             if rule["sensors"].issubset(active_sensors):
                 for alarm in alarms:
                     if alarm.sensor_id in rule["sensors"]:
-                        result[alarm.alarm_id] = rule["group_id"]
+                        result[alarm.alarm_id] = {
+                            "group_id": rule["group_id"],
+                            "display_name": rule["display_name"],
+                            "diagnosis": rule["diagnosis"],
+                            "severity_override": rule.get("severity_override"),
+                        }
 
         return result
 

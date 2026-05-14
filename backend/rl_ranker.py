@@ -29,7 +29,7 @@ SENSOR_PREFIX_TO_TYPE = {
     "voltage": "voltage",
 }
 N_SENSOR_TYPES = len(SENSOR_TYPE_ENCODING)
-N_FEATURES = 3 + N_SENSOR_TYPES
+N_FEATURES = 4 + N_SENSOR_TYPES
 
 
 class RLRanker:
@@ -47,8 +47,10 @@ class RLRanker:
         time_norm = hour / 23.0
         severity_score = SEVERITY_ENCODING.get(alarm.raw_severity, 0.0)
         correlated = 1.0 if is_correlated else 0.0
+        threshold = alarm.threshold or 1.0
+        deviation = min(1.0, abs(alarm.value - threshold) / max(abs(threshold), 1.0))
 
-        return np.array([severity_score, correlated, time_norm, *one_hot], dtype=float)
+        return np.array([severity_score, correlated, time_norm, deviation, *one_hot], dtype=float)
 
     def score(self, alarm: RawAlarm, is_correlated: bool) -> float:
         features = self._extract_features(alarm, is_correlated, alarm.timestamp.hour)

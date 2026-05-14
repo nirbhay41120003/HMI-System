@@ -41,6 +41,19 @@ async def init_db():
             )
             """
         )
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS action_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                alarm_id TEXT,
+                sensor_id TEXT,
+                severity TEXT,
+                action TEXT,
+                operator_name TEXT,
+                timestamp TEXT
+            )
+            """
+        )
         await db.commit()
 
 
@@ -89,6 +102,36 @@ async def get_sensor_history(sensor_id: str, limit: int = 50) -> list[dict]:
 async def get_recent_alarms(limit: int = 20) -> list[dict]:
     async with aiosqlite.connect(settings.db_path) as db:
         async with db.execute("SELECT * FROM alarm_history ORDER BY timestamp DESC LIMIT ?", (limit,)) as cursor:
+            cols = [desc[0] for desc in cursor.description]
+            rows = await cursor.fetchall()
+            return [dict(zip(cols, row)) for row in rows]
+
+
+async def save_action(action: dict):
+    async with aiosqlite.connect(settings.db_path) as db:
+        await db.execute(
+            """
+            INSERT INTO action_history (alarm_id, sensor_id, severity, action, operator_name, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                action.get("alarm_id"),
+                action.get("sensor_id"),
+                action.get("severity"),
+                action.get("action"),
+                action.get("operator_name"),
+                action.get("timestamp"),
+            ),
+        )
+        await db.commit()
+
+
+async def get_action_history(limit: int = 50) -> list[dict]:
+    async with aiosqlite.connect(settings.db_path) as db:
+        async with db.execute(
+            "SELECT alarm_id, sensor_id, severity, action, operator_name, timestamp FROM action_history ORDER BY timestamp DESC LIMIT ?",
+            (limit,),
+        ) as cursor:
             cols = [desc[0] for desc in cursor.description]
             rows = await cursor.fetchall()
             return [dict(zip(cols, row)) for row in rows]

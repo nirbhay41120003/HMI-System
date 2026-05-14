@@ -9,7 +9,7 @@ export default function RoleSwitcher({ role, onRoleChange }) {
           <button
             key={item}
             onClick={() => onRoleChange(item)}
-            className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] transition ${active ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`}
+            className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition ${active ? 'bg-emerald-400 text-slate-950' : 'text-slate-300 hover:text-white'}`}
           >
             {item}
           </button>

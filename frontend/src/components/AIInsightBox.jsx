@@ -2,11 +2,12 @@ export default function AIInsightBox({ aiSummary }) {
   if (!aiSummary) return null
 
   return (
-    <div className="glass-panel rounded-2xl border border-sky-500/20 p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="text-sm font-semibold text-sky-300">AI Insight</span>
+    <div className="glass-panel-strong rounded-2xl border border-sky-500/30 p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-xs font-semibold uppercase tracking-[0.3em] text-sky-300">AI Insight</span>
+        <span className="text-[10px] text-slate-400">auto summary</span>
       </div>
-      <p className="mb-3 text-sm leading-relaxed text-slate-200">{aiSummary.summary}</p>
+      <p className="mb-3 text-sm leading-relaxed text-slate-100">{aiSummary.summary}</p>
       {aiSummary.actions?.length > 0 && (
         <div>
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">Recommended Actions</p>

@@ -72,5 +72,14 @@ class SensorSimulator:
         self.fault_start = self.t
         self.fault_duration = 60
 
+    def fault_status(self) -> dict:
+        if not self.fault_active or self.fault_start is None:
+            return {"active": False, "remaining_ticks": 0, "progress": 0.0}
+
+        elapsed = max(0, self.t - self.fault_start)
+        remaining = max(0, self.fault_duration - elapsed)
+        progress = min(1.0, elapsed / max(self.fault_duration, 1))
+        return {"active": True, "remaining_ticks": remaining, "progress": progress}
+
 
 simulator = SensorSimulator()

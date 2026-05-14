@@ -1,4 +1,5 @@
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import ActionFeed from '../components/ActionFeed'
 import { useAlarms } from '../hooks/useAlarms'
 
 export default function ManagerView({ snapshot }) {
@@ -8,6 +9,8 @@ export default function ManagerView({ snapshot }) {
   const totalSensors = Object.keys(snapshot?.readings || {}).length || 8
   const normal = Math.max(0, totalSensors - critical - warning)
   const health = snapshot?.system_health || 'NORMAL'
+  const lastUpdate = snapshot?.timestamp ? new Date(snapshot.timestamp).toLocaleTimeString() : '—'
+  const kpisLive = snapshot?.kpis
 
   const pieData = [
     { name: 'Critical', value: critical, color: '#ef4444' },
@@ -31,6 +34,30 @@ export default function ManagerView({ snapshot }) {
             <p className={`text-2xl font-bold ${item.color}`}>{item.value}</p>
           </div>
         ))}
+      </div>
+      <div className="glass-panel rounded-2xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-slate-200">Executive Snapshot</p>
+            <p className="text-xs text-slate-400">Last updated {lastUpdate}</p>
+          </div>
+          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-slate-400">
+            <span className="rounded-full bg-slate-900/70 px-3 py-1">Response SLA 98%</span>
+            <span className="rounded-full bg-slate-900/70 px-3 py-1">Auto-triage 62%</span>
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="glass-panel rounded-2xl p-4">
+          <p className="mb-3 text-sm font-semibold text-slate-200">Operational Pulse</p>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="rounded-lg bg-slate-900/70 p-3 text-slate-300">Alarm rate/min <span className="ml-2 text-white">{kpisLive?.alarm_rate_per_min ?? '—'}</span></div>
+            <div className="rounded-lg bg-slate-900/70 p-3 text-slate-300">Avg priority <span className="ml-2 text-white">{kpisLive?.avg_priority ?? '—'}</span></div>
+            <div className="rounded-lg bg-slate-900/70 p-3 text-slate-300">Top cluster <span className="ml-2 text-white">{kpisLive?.top_cluster || 'None'}</span></div>
+            <div className="rounded-lg bg-slate-900/70 p-3 text-slate-300">Snoozed <span className="ml-2 text-white">{kpisLive?.snoozed ?? 0}</span></div>
+          </div>
+        </div>
+        <ActionFeed items={snapshot?.action_log} />
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className="glass-panel rounded-2xl p-4">

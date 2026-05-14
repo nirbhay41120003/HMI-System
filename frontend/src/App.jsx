@@ -8,7 +8,7 @@ import { useWebSocket } from './hooks/useWebSocket'
 
 export default function App() {
   const [role, setRole] = useState('operator')
-  const { snapshot, connected, sendFeedback, triggerFault } = useWebSocket('ws://localhost:8000/ws')
+  const { snapshot, connected, sendFeedback, triggerFault } = useWebSocket()
 
   const views = {
     operator: <OperatorView snapshot={snapshot} sendFeedback={sendFeedback} />,

@@ -29,11 +29,14 @@ class RankedAlarm(BaseModel):
     severity: Literal["INFO", "WARNING", "CRITICAL"]
     rl_priority_score: float
     correlated_group: Optional[str] = None
+    correlated_group_label: Optional[str] = None
+    correlated_diagnosis: Optional[str] = None
     ai_summary: Optional[str] = None
     recommended_actions: list[str]
     timestamp: datetime
     acknowledged: bool = False
     snoozed: bool = False
+    snoozed_until: Optional[datetime] = None
 
 
 class OperatorFeedback(BaseModel):

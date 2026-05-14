@@ -23,9 +23,34 @@ def _cache_key(alarms: list[RawAlarm]) -> str:
     return hashlib.md5(key_str.encode()).hexdigest()
 
 
-def generate_summary(alarms: list[RawAlarm], historical_context: str = "") -> dict:
+def _heuristic_summary(alarms: list[RawAlarm], correlation_context: str = "") -> dict:
+    critical = [alarm for alarm in alarms if alarm.raw_severity == "CRITICAL"]
+    warning = [alarm for alarm in alarms if alarm.raw_severity == "WARNING"]
+    top_alarm = alarms[0] if alarms else None
+
+    headline = "All systems nominal."
+    if critical:
+        headline = f"{len(critical)} critical condition(s) detected across {len(set(a.sensor_id for a in critical))} sensor(s)."
+    elif warning:
+        headline = f"{len(warning)} warning condition(s) detected. Monitor sensor drift."
+
+    detail = ""
+    if top_alarm:
+        detail = f"Primary concern: {top_alarm.sensor_id.replace('_', ' ')} at {top_alarm.value}."
+
+    if correlation_context:
+        detail = f"{detail} {correlation_context}".strip()
+
+    actions = ["Verify field equipment for the primary alarm", "Escalate if readings trend upward"]
+    return {"summary": f"{headline} {detail}".strip(), "actions": actions}
+
+
+def generate_summary(alarms: list[RawAlarm], historical_context: str = "", correlation_context: str = "") -> dict:
     if not alarms:
         return {"summary": "All systems nominal.", "actions": []}
+
+    if not settings.ai_enabled:
+        return _heuristic_summary(alarms, correlation_context)
 
     cache_key = _cache_key(alarms)
     if cache_key in _summary_cache:
@@ -42,6 +67,7 @@ Current active alarms (last 60 seconds):
 {alarm_text}
 
 {f'Historical context: {historical_context}' if historical_context else ''}
+{f'Correlation context: {correlation_context}' if correlation_context else ''}
 
 Respond with ONLY valid JSON in this exact format, no other text:
 {{
@@ -67,12 +93,9 @@ Respond with ONLY valid JSON in this exact format, no other text:
         result = json.loads(result_text)
         _summary_cache[cache_key] = result
         return result
-    except Exception as e:
+    except Exception:
         # store exception in cache for debugging briefly
-        fallback = {
-            "summary": f"AI analysis temporarily unavailable. {len(alarms)} active alarm(s) require attention.",
-            "actions": ["Review active alarms manually", "Contact engineering if situation escalates"],
-        }
+        fallback = _heuristic_summary(alarms, correlation_context)
         _summary_cache[cache_key] = fallback
         return fallback
 

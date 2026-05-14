@@ -13,11 +13,17 @@ export default function AlarmCard({ alarm, onFeedback }) {
         <span className="text-sm font-semibold text-white">{alarm.message}</span>
         <span className="shrink-0 text-xs text-slate-300">RL {score}%</span>
       </div>
-      {alarm.correlated_group && (
-        <div className="mb-1 text-xs text-violet-300">Linked cluster: {alarm.correlated_group.replace(/_/g, ' ')}</div>
+      {alarm.correlated_group_label && (
+        <div className="mb-1 text-xs text-violet-300">Linked cluster: {alarm.correlated_group_label}</div>
+      )}
+      {alarm.correlated_diagnosis && (
+        <div className="mb-2 text-xs text-slate-400">{alarm.correlated_diagnosis}</div>
       )}
       {alarm.ai_summary && <p className="mt-1 mb-2 text-xs italic text-slate-300">{alarm.ai_summary}</p>}
-      <div className="mb-2 text-xs text-slate-500">{new Date(alarm.timestamp).toLocaleTimeString()}</div>
+      <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
+        <span>{new Date(alarm.timestamp).toLocaleTimeString()}</span>
+        {alarm.snoozed && <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-slate-300">Snoozed</span>}
+      </div>
       {!alarm.acknowledged ? (
         <div className="flex flex-wrap gap-2">
           <button

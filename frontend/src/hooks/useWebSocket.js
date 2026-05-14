@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export function useWebSocket(url) {
+export function useWebSocket(url, apiBaseOverride) {
   const [snapshot, setSnapshot] = useState(null)
   const [connected, setConnected] = useState(false)
   const ws = useRef(null)
   const reconnectTimer = useRef(null)
+  const apiBase = apiBaseOverride || import.meta.env.VITE_API_BASE || 'http://localhost:8000'
+  const socketUrl = url || apiBase.replace(/^http/, 'ws') + '/ws'
 
   const connect = useCallback(() => {
-    ws.current = new WebSocket(url)
+    ws.current = new WebSocket(socketUrl)
     ws.current.onopen = () => setConnected(true)
     ws.current.onclose = () => {
       setConnected(false)
@@ -15,9 +17,9 @@ export function useWebSocket(url) {
     }
     ws.current.onmessage = (event) => {
       const data = JSON.parse(event.data)
-      if (data.type === 'snapshot') setSnapshot(data)
+      if (data.type === 'snapshot') setSnapshot({ ...data, api_base: apiBase })
     }
-  }, [url])
+  }, [socketUrl])
 
   useEffect(() => {
     connect()
@@ -28,16 +30,16 @@ export function useWebSocket(url) {
   }, [connect])
 
   const sendFeedback = useCallback(async (alarmId, action) => {
-    await fetch('http://localhost:8000/feedback', {
+    await fetch(`${apiBase}/feedback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ alarm_id: alarmId, action, timestamp: new Date().toISOString() }),
     })
-  }, [])
+  }, [apiBase])
 
   const triggerFault = useCallback(async () => {
-    await fetch('http://localhost:8000/trigger-fault', { method: 'POST' })
-  }, [])
+    await fetch(`${apiBase}/trigger-fault`, { method: 'POST' })
+  }, [apiBase])
 
-  return { snapshot, connected, sendFeedback, triggerFault }
+  return { snapshot, connected, sendFeedback, triggerFault, apiBase }
 }
